@@ -1,0 +1,46 @@
+# VPS:  cp .env.example .env  (fill keys + login)  ->  docker compose up -d --build
+#   api        dashboard + API on port 8000 (reads the last PUBLISHED copy, never blocked by a run)
+#   scheduler  one full run every day at ATLAS_RUN_AT (IST), then integrity check + publish
+#   caddy      optional HTTPS in front (docker compose --profile https up -d), set ATLAS_DOMAIN in .env
+services:
+  api:
+    build: .
+    image: atlas-mcd:v1
+    env_file: .env
+    environment:
+      ATLAS_DATA_DIR: /app/data
+    volumes:
+      - atlas_data:/app/data
+      - ./seeds:/app/seeds
+    ports:
+      - "${ATLAS_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  scheduler:
+    image: atlas-mcd:v1
+    depends_on: [api]
+    env_file: .env
+    environment:
+      ATLAS_DATA_DIR: /app/data
+      ATLAS_RUN_ON_START: "1"
+    volumes:
+      - atlas_data:/app/data
+      - ./seeds:/app/seeds
+    command: ["python", "-m", "atlas.scheduler"]
+    restart: unless-stopped
+
+  caddy:
+    profiles: ["https"]
+    image: caddy:2
+    depends_on: [api]
+    environment:
+      ATLAS_DOMAIN: ${ATLAS_DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  atlas_data:
+  caddy_data:

@@ -1,0 +1,12 @@
+duckdb>=1.1
+fastapi
+uvicorn
+httpx
+rapidfuzz
+pydantic
+pytest
+# optional, real models for fuzzy.py:
+# gliner2
+# sentence-transformers
+# transformers
+# torch

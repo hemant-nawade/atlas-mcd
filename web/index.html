@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · Media Channel Discovery</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▲</span> ATLAS <small>Media Channel Discovery</small></div>
+  <div class="search"><input id="search" placeholder="Search property…  (/ to focus)" autocomplete="off"><div id="suggest"></div></div>
+  <div class="ticker"><div id="tickerTrack" class="track"></div></div>
+  <div class="right">
+    <span id="demoBadge" class="badge warn" hidden>DEMO · SYNTHETIC DATA</span>
+    <label class="weeksel">Week <select id="week"></select></label>
+    <span id="clock" class="clock"></span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main class="grid">
+  <section class="panel p-overview">
+    <div class="ph"><span id="ovTitle">Market overview</span><span class="hint" id="ovHint"></span></div>
+    <div class="pb scroll" id="overview"></div>
+  </section>
+
+  <section class="panel p-watch">
+    <div class="ph">
+      <span>Watchlist <span class="muted" id="watchCount"></span></span>
+      <span class="ctrls"><input id="filter" placeholder="filter…"><button id="csvBtn" title="Download CSV">CSV</button></span>
+    </div>
+    <div class="pb scroll"><table class="watch" id="watch"></table></div>
+  </section>
+
+  <section class="panel p-detail">
+    <div class="ph"><span id="dTitle">Property</span><span class="hint" id="dProof"></span></div>
+    <div class="subtabs" id="dTabs"></div>
+    <div class="pb scroll" id="detail"><div class="empty">Select a property in the watchlist.</div></div>
+  </section>
+
+  <section class="panel p-reco">
+    <div class="ph"><span>Recommendation for client metric</span>
+      <span class="ctrls seg" id="recoSeg"><button data-m="cpft" class="on">CPFT</button><button data-m="cpt">CPT</button><button data-m="revenue">Revenue</button></span></div>
+    <div class="pb scroll" id="reco"></div>
+  </section>
+
+  <section class="panel p-compare">
+    <div class="ph"><span>Media vs Media</span><span class="hint">click ⇄ in the watchlist to set B</span></div>
+    <div class="pb scroll" id="compare"><div class="empty">Select A (row) and B (⇄) to compare.</div></div>
+  </section>
+
+  <section class="panel p-ask">
+    <div class="ph"><span>Ask the Data</span><span class="hint">answers cite snapshot IDs</span></div>
+    <div class="pb chat">
+      <div id="chatLog" class="log"></div>
+      <form id="askForm"><input id="askInput" placeholder="e.g. top 10 apps · which news sites added sellers · NDTV"><button>Ask</button></form>
+    </div>
+  </section>
+</main>
+<footer class="foot"><span id="footInfo"></span><span>OpenStreetMap venues © OpenStreetMap contributors (ODbL)</span></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

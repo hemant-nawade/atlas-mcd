@@ -1,0 +1,14 @@
+[Unit]
+Description=Atlas MCD daily collection run (collect -> load -> snapshot -> publish)
+After=network-online.target
+
+[Service]
+User=atlas
+WorkingDirectory=/opt/atlas
+EnvironmentFile=/opt/atlas/.env
+Environment=ATLAS_RUN_ON_START=1
+ExecStart=/opt/atlas/.venv/bin/python -m atlas.scheduler
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

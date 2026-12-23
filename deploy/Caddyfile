@@ -1,0 +1,5 @@
+# Automatic HTTPS (Let's Encrypt) for the Atlas dashboard. Point the domain's A record at the VPS first.
+{$ATLAS_DOMAIN} {
+	encode gzip
+	reverse_proxy api:8000
+}

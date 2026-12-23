@@ -1,0 +1,11 @@
+.env
+data/
+data_demo/
+out/
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+docs/*.png
+docs/*.docx

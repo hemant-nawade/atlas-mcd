@@ -1,0 +1,23 @@
+# Atlas – Media Channel Discovery V1  (Python 3.10+; Docker image uses 3.11)
+requests>=2.31
+pandas>=2.1
+pyarrow>=14
+duckdb>=1.1
+ijson>=3.2
+fastapi>=0.110
+eval_type_backport>=0.2   # Python 3.9 support
+uvicorn>=0.27
+python-dotenv>=1.0
+numpy>=1.26
+lightgbm>=4.0        # scoring priors (Sharvani)
+pytest>=8
+scikit-learn>=1.3    # layer 6 hashing embedder (semantic memory), scoring fallback
+trafilatura>=1.12    # Model Stack 2.1: page text extraction (Apache 2.0, CPU)
+mesa>=3.0            # layer 8: simulation engine
+# optional: browser layout audit (Ramsha)
+# playwright>=1.44   then: playwright install chromium
+# optional, heavy (need ~2 GB free RAM each; the pipeline falls back without them):
+# sentence-transformers>=3.0   then set ATLAS_EMBED_MODEL=Qwen/Qwen3-Embedding-0.6B   (layer 6 embeddings)
+# fasttext-wheel + GlotLID model.bin, then set ATLAS_GLOTLID_MODEL=path/to/model.bin (language id)
+httpx>=0.27          # tests: FastAPI TestClient; Arya: seed verification
+rapidfuzz>=3.6       # Arya: fuzzy org matching (suggest only) + seed verification

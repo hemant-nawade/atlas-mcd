@@ -243,8 +243,10 @@ def community_creator(f):
         attention = (f.v("engagement_rate"), ["engagement_rate"])
     elif avg_v is not None:
         attention = (avg_v, ["avg_viewers"])
+    elif f.has("trend_score"):
+        attention = (f.v("trend_score"), ["trend_score"])               # PodcastIndex trend score
     else:
-        attention = _vol(f.v("trend_score"), ["trend_score"])           # PodcastIndex trend score
+        attention = _vol(inv_rank(f, "podcast_chart_rank"), ["podcast_chart_rank"])   # Apple India chart
     if f.has("qualified_downloads"):
         monet = (f.v("qualified_downloads"), ["qualified_downloads"])
     elif avg_v is not None and f.has("streams_per_month"):

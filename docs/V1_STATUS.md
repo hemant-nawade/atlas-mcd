@@ -2,7 +2,7 @@
 
 Base: Prathmesh sir's code of 21 Dec, plus Arya's `atlas_storage` and the V1 fixes below. The architecture is
 unchanged: Sources → Collect → Store & Match → 10 channel models → Score → Remember → Context → Frontend.
-35 offline tests pass (20 existing, 8 new V1 tests, 7 of Arya's).
+36 offline tests pass (20 existing, 9 new V1 tests, 7 of Arya's).
 
 ## Rule 1: no hard-coded data
 
@@ -29,6 +29,7 @@ intent table and the slot-position → viewability table. These are model parame
 | 2 Arya | Fuzzy matching | **Done, integrated.** New properties get `fuzzy_org` suggestions (`pending_review`) and are never auto-merged. GLiNER2 + Qwen3-Reranker run with `ATLAS_FUZZY_MODELS=1`, otherwise rapidfuzz |
 | 2 Arya | Identity review screen | **Done, integrated.** `/review` sits behind the login. An accept merges the two MPIDs, and the next load keeps the decision |
 | 2 Arya | Seed verification | **Code done.** It now checks the real `seeds/india_seed.csv` (Arya's sample CSVs had only placeholder rows). **Run it on the VPS with the YouTube key**, then Arya + Sneha fill the `verified` column |
+| 1 Sneha | Podcasts without a key | **Done.** New `apple_podcasts` source: Apple India top-100 podcast chart + seed podcast search (episode count, latest episode, chart rank). Podcast Index stays optional (it refuses Gmail signups) |
 | 1 Hemant | Conditional downloads | **Done.** sellers.json and F-Droid use ETag / If-Modified-Since; Tranco skips when the same daily list and seeds were already processed |
 | 1 Ramsha/Sneha | HTTP Archive + Ads Transparency (BigQuery), Meta Ad Library, AppGoblin/Exodus, Common Crawl reader, Criteo slices | **Not started.** They need BigQuery access or a Meta token (see the access list in the V1 plan) |
 | 1 Ramsha | Playwright audit on | Code exists. Set `ATLAS_WITH_AUDIT=1` on the VPS after `playwright install chromium` (needs 4 GB RAM) |

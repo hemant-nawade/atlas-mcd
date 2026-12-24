@@ -1,4 +1,4 @@
-"""Social and creators: YouTube Data API, Twitch Helix, Podcast Index."""
+"""Social and creators: YouTube Data API, Twitch Helix, Podcast Index, Apple Podcasts (no key)."""
 from __future__ import annotations
 
 import hashlib
@@ -183,3 +183,78 @@ class PodcastIndexConnector(Connector):
                 continue
             best = next((f for f in feeds if _norm(f.get("title")).startswith(_norm(s.podcast_term)[:12])), None)
             self.emit(best or feeds[0], s, 1.0 if best else 0.7)
+
+
+# --------------------------------------------------------------------------- Apple Podcasts (V1, no key)
+class ApplePodcastsConnector(Connector):
+    """Apple's public iTunes Search API + the India top-podcasts chart. No key, no signup.
+    Same feed_url key as Podcast Index, so both sources land on one MPID.
+    Real fields only: episode count (trackCount), latest episode date, genre, India chart rank."""
+    source_id = "apple_podcasts"
+    SEARCH = "https://itunes.apple.com/search"
+    LOOKUP = "https://itunes.apple.com/lookup"
+    CHART = "https://rss.marketingtools.apple.com/api/v2/in/podcasts/top/{n}/podcasts.json"
+    chart_size = 100
+
+    def emit(self, pod: dict, seed=None, conf: float = 1.0, chart_rank=None):
+        url = pod.get("feedUrl")
+        if not url:
+            return
+        k = ("feed_url", url)
+        if seed is not None:
+            self.silver.add("identity_hint", "seed", seed.seed_id, to_key_type="feed_url", to_key_value=url,
+                            match_key="seed_podcast_search", confidence=conf)
+        payload = {"n": pod.get("trackCount"), "new": pod.get("releaseDate"), "rank": chart_rank}
+        changed, h, prev = self.state.check(str(pod.get("collectionId") or url), payload)
+        if not changed:
+            return
+        if prev is None:
+            self.silver.add("property_hint", *k, display_name=pod.get("collectionName"), property_type="podcast",
+                            channel="community_creator",
+                            category=(seed.category if seed else None) or (pod.get("primaryGenreName") or "").lower()
+                            or None, org_name=pod.get("artistName"),
+                            attributes={"apple_podcast_id": pod.get("collectionId"),
+                                        "apple_url": pod.get("collectionViewUrl"),
+                                        "genres": pod.get("genres")})
+        if pod.get("trackCount") is not None:
+            self.silver.metric(*k, "episode_count", pod.get("trackCount"), "count")
+        if chart_rank is not None:
+            self.silver.metric(*k, "podcast_chart_rank", chart_rank, "rank")       # Apple India top chart
+        if pod.get("releaseDate"):
+            self.silver.obs(*k, "content_changed", pod["releaseDate"], valid_from=pod["releaseDate"])
+        self.state.put(str(pod.get("collectionId") or url), h, keep_payload=False)
+
+    def chart(self) -> dict:
+        r = self.http.get(self.CHART.format(n=self.chart_size), timeout=30)
+        if r is None or r.status_code != 200:
+            self.log_fetch("source", "apple_podcast_chart", "http_error", getattr(r, "status_code", None))
+            return {}
+        entries = (r.json().get("feed") or {}).get("results") or []
+        return {str(e["id"]): i + 1 for i, e in enumerate(entries) if e.get("id")}
+
+    def lookup(self, ids) -> list:
+        out = []
+        ids = list(ids)
+        for i in range(0, len(ids), 50):                     # one call per 50 ids
+            r = self.http.get(self.LOOKUP, params={"id": ",".join(ids[i:i + 50]), "entity": "podcast",
+                                                   "country": "in"})
+            if r is not None and r.status_code == 200:
+                out += [x for x in r.json().get("results", []) if x.get("kind") == "podcast" or x.get("feedUrl")]
+        return out
+
+    def collect(self, seeds):
+        from .apps import _norm
+        ranks = self.chart()
+        for pod in self.lookup(ranks if self.limit is None else list(ranks)[: self.limit]):
+            self.emit(pod, chart_rank=ranks.get(str(pod.get("collectionId"))))
+        for s in self.take(seeds.podcasts()):
+            r = self.http.get(self.SEARCH, params={"term": s.podcast_term, "media": "podcast", "country": "in",
+                                                   "limit": 3})
+            pods = (r.json().get("results") if r is not None and r.status_code == 200 else None) or []
+            if not pods:
+                self.log_fetch("seed", s.seed_id, "not_found")
+                continue
+            best = next((p for p in pods if _norm(p.get("collectionName")).startswith(_norm(s.podcast_term)[:12])),
+                        None)
+            pick = best or pods[0]
+            self.emit(pick, s, 1.0 if best else 0.7, chart_rank=ranks.get(str(pick.get("collectionId"))))

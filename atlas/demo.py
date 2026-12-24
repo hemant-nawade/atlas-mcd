@@ -144,6 +144,16 @@ class FakeInternet:
                 "largest_contentful_paint": {"percentiles": {"p75": int(1500 + rnd(d, "lcp", self.week) * 3500)}},
                 "interaction_to_next_paint": {"percentiles": {"p75": int(100 + rnd(d, "inp") * 400)}},
                 "cumulative_layout_shift": {"percentiles": {"p75": f"{rnd(d, 'cls') * 0.3:.2f}"}}}}})
+        if host == "rss.marketingtools.apple.com":
+            return R({"feed": {"results": [{"id": str(9000 + i), "name": f"India Pod {i}"} for i in range(12)]}})
+        if host == "itunes.apple.com" and (q.get("media") == "podcast" or path.endswith("/lookup")):
+            ids = q.get("id", "").split(",") if q.get("id") else [str(int(rnd(q.get("term", "")) * 1e6))]
+            names = [f"India Pod {int(i) - 9000}" if q.get("id") else q.get("term", "pod") for i in ids]
+            return R({"results": [{"kind": "podcast", "collectionId": int(i), "collectionName": n,
+                                   "artistName": f"{n} Media", "feedUrl": f"https://feeds.example-pod.in/{slug(n)}.xml",
+                                   "trackCount": int(20 + rnd(n) * 400) + self.week, "primaryGenreName": "News",
+                                   "releaseDate": (storage.now_utc() - timedelta(days=int(rnd(n, self.week) * 10))).isoformat()}
+                                  for i, n in zip(ids, names)]})
         if host == "itunes.apple.com":
             term = q.get("term", "app")
             s = slug(term)

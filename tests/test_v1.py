@@ -173,3 +173,18 @@ def test_conditional_download(monkeypatch, tmp_path):
     c.commit_validators("https://example.org/big.json", r)
     r2 = c.get_if_changed("https://example.org/big.json")
     assert r2.status_code == 304 and seen[-1]["If-None-Match"] == '"v1"' and c.stats["not_modified"] == 1
+
+
+def test_apple_podcasts_no_key(v1db):
+    """V1: podcasts come from Apple's public API (no key). Chart rank + episode count are real metrics."""
+    from atlas import registry
+
+    assert next(r for r in registry.SOURCES if r["source_id"] == "apple_podcasts")["needs"] == []
+    out_dir, _ = v1db
+    con = duckdb.connect(str(out_dir / "atlas.duckdb"), read_only=True)
+    try:
+        names = {r[0] for r in con.execute("SELECT DISTINCT metric_name FROM attention_metric WHERE source_id = 'apple_podcasts'").fetchall()}
+        assert {"episode_count", "podcast_chart_rank"} <= names
+        assert con.execute("SELECT count(*) FROM media_property WHERE property_type = 'podcast'").fetchone()[0] >= 12
+    finally:
+        con.close()
